@@ -1,73 +1,210 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lời tri ân Thầy Cô</title>
-  <style>
-    body {
-      font-family: "Segoe UI", sans-serif;
-      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      color: #333;
-    }
-    h1 {
-      color: #fff;
-      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-    }
-    button {
-      background-color: #ff7b00;
-      color: white;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 18px;
-      transition: 0.3s;
-    }
-    button:hover {
-      background-color: #ff9d3a;
-      transform: scale(1.1);
-    }
-    #message {
-      margin-top: 30px;
-      font-size: 22px;
-      color: white;
-      font-style: italic;
-      text-align: center;
-      max-width: 600px;
-      transition: opacity 0.6s ease;
-      opacity: 0;
-    }
-    #message.show {
-      opacity: 1;
-    }
-  </style>
-</head>
-<body>
-  <h1>💐 Tri ân Thầy Cô 💐</h1>
-  <button onclick="showMessage()">Nhấn để nhận lời cảm hứng</button>
-  <div id="message"></div>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nguyễn Phạm Chí Công - Bio Link</title>
+    <!-- Sử dụng Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome để hiển thị icon mạng xã hội -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 1. Nền tối có chiều sâu */
+        body {
+            background: linear-gradient(135deg, #090d16 0%, #110e2e 50%, #090714 100%);
+            overflow: hidden; /* Giữ các hạt không bị tràn màn hình gây ra thanh cuộn */
+        }
 
-  <script>
-    function showMessage() {
-      const quotes = [
-        "Người thầy là ngọn hải đăng soi sáng hành trình tri thức của bao thế hệ.",
-        "Không có thầy cô, chúng ta không thể viết nên câu chuyện của chính mình.",
-        "Một lời dạy của thầy cô có thể thay đổi cả cuộc đời của một con người.",
-        "Công ơn thầy cô như trời biển – tri thức thầy cô trao là hành trang vững vàng nhất.",
-        "Thầy cô là người gieo hạt mầm ước mơ trong tâm hồn học trò."
-      ];
-      const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
-      const messageDiv = document.getElementById("message");
-      messageDiv.innerText = randomQuote;
-      messageDiv.classList.add("show");
-    }
-  </script>
+        /* 2. Hiệu ứng quét sáng (Shine) trên các nút bấm */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 30%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.13);
+            transform: rotate(30deg);
+            animation: shine 4s ease-in-out infinite;
+        }
+        @keyframes shine {
+            0% { left: -60%; }
+            15% { left: 140%; }
+            100% { left: 140%; }
+        }
+
+        /* 3. Hiệu ứng xoay nhẹ viền Avatar */
+        @keyframes spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 8s linear infinite;
+        }
+
+        /* 4. CSS cho các hạt bay phía sau */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 70%);
+            pointer-events: none; /* Không cản trở việc bấm nút */
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-5vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-200 min-h-screen flex flex-col items-center justify-center p-5 select-none relative">
+
+    <!-- Lớp chứa các hạt chuyển động (nằm dưới khung Bio) -->
+    <div id="particle-container" class="absolute inset-0 pointer-events-none z-0"></div>
+
+    <!-- Khung Bio chính -->
+    <div class="w-full max-w-md bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl text-center relative z-10 transform transition-all duration-500 hover:scale-[1.01]">
+        
+        <!-- Ảnh đại diện (Avatar) với viền động -->
+        <div class="relative w-24 h-24 mx-auto mb-4 group">
+            <div class="absolute inset-0 bg-gradient-to-tr from-blue-500 via-teal-400 to-purple-500 rounded-full animate-spin-slow blur-[2px]"></div>
+            <div class="absolute inset-[3px] bg-slate-900 rounded-full"></div>
+            <img src="avatar.jpg" alt="Avatar" class="absolute inset-[4px] w-[calc(100%-8px)] h-[calc(100%-8px)] object-cover rounded-full transition-transform duration-500 group-hover:scale-105">
+        </div>
+
+        <!-- Tên và Mô tả ngắn -->
+        <h1 class="text-2xl font-extrabold tracking-wide text-white mb-1.5 bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-200 to-gray-400">
+            Nguyễn Phạm Chí Công
+        </h1>
+        <p class="text-xs text-gray-400 font-medium tracking-wider uppercase mb-6 flex items-center justify-center gap-1.5">
+            <span>Thông tin liên kết</span> 
+            <span class="inline-block animate-pulse text-teal-400">✨</span>
+        </p>
+
+        <!-- Danh sách các nút liên kết -->
+        <div class="space-y-4">
+            
+            <!-- Nút Facebook -->
+            <a href="https://www.facebook.com/share/1H5fDgYigJ/?mibextid=wwXIfr" target="_blank" 
+               class="btn-shine flex items-center justify-between w-full px-5 py-4 bg-[#1877F2]/10 hover:bg-[#1877F2]/20 border border-[#1877F2]/20 hover:border-[#1877F2]/80 rounded-2xl transition-all duration-300 group shadow-lg shadow-black/10">
+                <div class="flex items-center space-x-3.5">
+                    <div class="w-9 h-9 flex items-center justify-center bg-[#1877F2]/20 rounded-xl group-hover:scale-110 transition-transform">
+                        <i class="fab fa-facebook text-[#1877F2] text-xl"></i>
+                    </div>
+                    <span class="font-semibold text-sm tracking-wide text-gray-300 group-hover:text-white transition-colors">Facebook</span>
+                </div>
+                <i class="fas fa-chevron-right text-gray-600 text-xs group-hover:translate-x-1 group-hover:text-white transition-all"></i>
+            </a>
+
+            <!-- Nút Instagram -->
+            <a href="https://www.instagram.com/_am_shin22?igsh=d3N4c3B4bGZhdmg1&utm_source=qr" target="_blank" 
+               class="btn-shine flex items-center justify-between w-full px-5 py-4 bg-[#E1306C]/10 hover:bg-[#E1306C]/20 border border-[#E1306C]/20 hover:border-[#E1306C]/80 rounded-2xl transition-all duration-300 group shadow-lg shadow-black/10">
+                <div class="flex items-center space-x-3.5">
+                    <div class="w-9 h-9 flex items-center justify-center bg-[#E1306C]/20 rounded-xl group-hover:scale-110 transition-transform">
+                        <i class="fab fa-instagram text-[#E1306C] text-xl"></i>
+                    </div>
+                    <span class="font-semibold text-sm tracking-wide text-gray-300 group-hover:text-white transition-colors">Instagram</span>
+                </div>
+                <i class="fas fa-chevron-right text-gray-600 text-xs group-hover:translate-x-1 group-hover:text-white transition-all"></i>
+            </a>
+
+            <!-- Nút TikTok -->
+            <a href="https://www.tiktok.com/@amshin229?_r=1&_t=ZS-986GMWBEXiL" target="_blank" 
+               class="btn-shine flex items-center justify-between w-full px-5 py-4 bg-[#010101]/30 hover:bg-[#010101]/50 border border-white/10 hover:border-white/50 rounded-2xl transition-all duration-300 group shadow-lg shadow-black/10">
+                <div class="flex items-center space-x-3.5">
+                    <div class="w-9 h-9 flex items-center justify-center bg-white/10 rounded-xl group-hover:scale-110 transition-transform">
+                        <i class="fab fa-tiktok text-white text-xl"></i>
+                    </div>
+                    <span class="font-semibold text-sm tracking-wide text-gray-300 group-hover:text-white transition-colors">TikTok</span>
+                </div>
+                <i class="fas fa-chevron-right text-gray-600 text-xs group-hover:translate-x-1 group-hover:text-white transition-all"></i>
+            </a>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 text-[10px] text-gray-500 tracking-widest uppercase">
+            © 2026 Code by D.Nghĩa
+        </div>
+
+    </div>
+
+    <!-- 5. Script tự động tạo hạt chuyển động -->
+    <script>
+        const container = document.getElementById('particle-container');
+        const particleCount = 25; // Số lượng đốm sáng trên màn hình cùng lúc
+
+        // Hàm chọn ngẫu nhiên màu cho hạt (xanh lá nhạt, tím nhạt, hoặc trắng xanh)
+        const colors = [
+            'rgba(45, 212, 191, 0.3)',  /* Teal */
+            'rgba(147, 51, 234, 0.25)', /* Purple */
+            'rgba(59, 130, 246, 0.25)', /* Blue */
+            'rgba(255, 255, 255, 0.2)'  /* White */
+        ];
+
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            
+            // Kích thước ngẫu nhiên từ 15px đến 50px
+            const size = Math.random() * 35 + 15;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            
+            // Vị trí xuất phát ngẫu nhiên theo chiều ngang (0% -> 100%)
+            particle.style.left = `${Math.random() * 100}%`;
+            
+            // Thời gian bay ngẫu nhiên từ 8 giây đến 18 giây
+            const duration = Math.random() * 10 + 8;
+            particle.style.animationDuration = `${duration}s`;
+            
+            // Chọn màu ngẫu nhiên cho hạt
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.background = `radial-gradient(circle, ${randomColor} 0%, rgba(255,255,255,0) 70%)`;
+            
+            container.appendChild(particle);
+
+            // Tự động xóa hạt sau khi bay hết màn hình để tránh quá tải bộ nhớ
+            setTimeout(() => {
+                particle.remove();
+            }, duration * 1000);
+        }
+
+        // Tạo trước một số hạt để khi mở trang lên là có sẵn luôn
+        for(let i = 0; i < particleCount; i++) {
+            setTimeout(() => {
+                createParticle();
+                // Cho các hạt đầu tiên xuất phát ở các độ cao khác nhau thay vì từ đáy lên
+                const lastParticle = container.lastChild;
+                if (lastParticle && lastParticle.style) {
+                    lastParticle.style.animationDelay = `-${Math.random() * 15}s`;
+                }
+            }, i * 200);
+        }
+
+        // Liên tục tạo thêm hạt mới sau mỗi khoảng thời gian ngắn
+        setInterval(() => {
+            if (container.children.length < particleCount) {
+                createParticle();
+            }
+        }, 600);
+    </script>
+
 </body>
 </html>
